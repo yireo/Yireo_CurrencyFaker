@@ -8,7 +8,6 @@ use Magento\Framework\App\State;
 use Magento\TestFramework\Fixture\AppArea;
 use Magento\TestFramework\Fixture\Config;
 use Magento\TestFramework\Fixture\DbIsolation;
-use Magento\TestFramework\Helper\Bootstrap;
 use PHPUnit\Framework\TestCase;
 use Yireo\CurrencyFaker\Test\Integration\Traits\CurrencyRates;
 
@@ -24,13 +23,13 @@ class FakeImporterTest extends TestCase
     {
         $this->setRate('USD', 'EUR', 99);
 
-        $importer = Bootstrap::getObjectManager()->get(Factory::class)->create('fake');
+        $importer = $this->getObject(Factory::class)->create('fake');
         $rates = $importer->fetchRates();
 
         $this->assertSame([], $importer->getMessages());
         $this->assertSame(['EUR', 'USD'], array_keys($rates['USD']));
 
-        Bootstrap::getObjectManager()->get(CurrencyFactory::class)->create()->saveRates($rates);
+        $this->getObject(CurrencyFactory::class)->create()->saveRates($rates);
         $rate = $this->getRate('USD', 'EUR');
         $this->assertGreaterThanOrEqual(0.5, $rate);
         $this->assertLessThanOrEqual(1.5, $rate);

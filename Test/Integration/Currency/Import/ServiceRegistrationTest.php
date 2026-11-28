@@ -5,15 +5,17 @@ namespace Yireo\CurrencyFaker\Test\Integration\Currency\Import;
 use Magento\Directory\Model\Currency\Import\Config;
 use Magento\Directory\Model\Currency\Import\Factory;
 use Magento\Directory\Model\Currency\Import\Source\Service;
-use Magento\TestFramework\Helper\Bootstrap;
 use PHPUnit\Framework\TestCase;
+use Yireo\CurrencyFaker\Test\Integration\Traits\ObjectManagerAware;
 use Yireo\CurrencyFaker\Currency\Import\FakeImporter;
 
 class ServiceRegistrationTest extends TestCase
 {
+    use ObjectManagerAware;
+
     public function testServiceIsRegisteredInImportConfig(): void
     {
-        $config = Bootstrap::getObjectManager()->get(Config::class);
+        $config = $this->getObject(Config::class);
 
         $this->assertContains('fake', $config->getAvailableServices());
         $this->assertSame(FakeImporter::class, $config->getServiceClass('fake'));
@@ -22,7 +24,7 @@ class ServiceRegistrationTest extends TestCase
 
     public function testServiceIsAvailableAsOption(): void
     {
-        $options = Bootstrap::getObjectManager()->create(Service::class)->toOptionArray();
+        $options = $this->createObject(Service::class)->toOptionArray();
         $labels = [];
         foreach ($options as $option) {
             $labels[$option['value']] = (string)$option['label'];
@@ -34,7 +36,7 @@ class ServiceRegistrationTest extends TestCase
 
     public function testFactoryCreatesFakeImporter(): void
     {
-        $factory = Bootstrap::getObjectManager()->get(Factory::class);
+        $factory = $this->getObject(Factory::class);
 
         $this->assertInstanceOf(FakeImporter::class, $factory->create('fake'));
     }

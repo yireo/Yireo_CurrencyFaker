@@ -9,7 +9,6 @@ use Magento\Framework\App\State;
 use Magento\Framework\Message\MessageInterface;
 use Magento\TestFramework\Fixture\Config;
 use Magento\TestFramework\Fixture\DbIsolation;
-use Magento\TestFramework\ObjectManager;
 use Magento\TestFramework\TestCase\AbstractBackendController;
 use PHPUnit\Framework\Constraint\Callback;
 use Yireo\CurrencyFaker\Test\Integration\Traits\CurrencyRates;
@@ -30,10 +29,7 @@ class FetchRatesTest extends AbstractBackendController
 
     protected function tearDown(): void
     {
-        $objectManager = $this->_objectManager;
-        if ($objectManager instanceof ObjectManager) {
-            $objectManager->removeSharedInstance(Factory::class);
-        }
+        $this->_objectManager->removeSharedInstance(Factory::class);
 
         parent::tearDown();
     }
@@ -50,7 +46,7 @@ class FetchRatesTest extends AbstractBackendController
             MessageInterface::TYPE_SUCCESS
         );
 
-        $rates = $this->_objectManager->get(Session::class)->getRates();
+        $rates = $this->getBackendSession()->getRates();
         $this->assertIsArray($rates);
         $this->assertGreaterThanOrEqual(0.5, $rates['USD']['EUR']);
         $this->assertLessThanOrEqual(1.5, $rates['USD']['EUR']);
@@ -60,9 +56,7 @@ class FetchRatesTest extends AbstractBackendController
     #[Config('currency/options/base', 'USD', 'store', 'default')]
     public function testFetchRatesWithFakeServiceShowsWarningWhenBlocked(): void
     {
-        $objectManager = $this->_objectManager;
-        $this->assertInstanceOf(ObjectManager::class, $objectManager);
-        $objectManager->addSharedInstance(
+        $this->_objectManager->addSharedInstance(
             $this->createImportFactory($this->createImporter(State::MODE_PRODUCTION)),
             Factory::class
         );
@@ -73,9 +67,20 @@ class FetchRatesTest extends AbstractBackendController
             $this->containsMessage('Yireo_CurrencyFaker only generates fake currency rates in developer mode.'),
             MessageInterface::TYPE_WARNING
         );
-        $this->assertSame([], $this->_objectManager->get(Session::class)->getRates());
+        $this->assertSame([], $this->getBackendSession()->getRates());
     }
 
+    private function getBackendSession(): Session
+    {
+        $session = $this->_objectManager->get(Session::class);
+        $this->assertInstanceOf(Session::class, $session);
+
+        return $session;
+    }
+
+    /**
+     * @return Callback<array<mixed>>
+     */
     private function containsMessage(string $text): Callback
     {
         return $this->callback(function (array $messages) use ($text): bool {
@@ -91,8 +96,10 @@ class FetchRatesTest extends AbstractBackendController
 
     private function dispatchFetchRates(): void
     {
-        $this->getRequest()->setMethod(HttpRequest::METHOD_POST);
-        $this->getRequest()->setPostValue(['rate_services' => 'fake']);
+        $request = $this->getRequest();
+        $this->assertInstanceOf(HttpRequest::class, $request);
+        $request->setMethod(HttpRequest::METHOD_POST);
+        $request->setPostValue(['rate_services' => 'fake']);
         $this->dispatch('backend/admin/system_currency/fetchRates');
     }
 }

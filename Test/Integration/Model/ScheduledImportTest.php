@@ -7,7 +7,6 @@ use Magento\Framework\App\State;
 use Magento\TestFramework\Fixture\AppArea;
 use Magento\TestFramework\Fixture\Config;
 use Magento\TestFramework\Fixture\DbIsolation;
-use Magento\TestFramework\Helper\Bootstrap;
 use PHPUnit\Framework\TestCase;
 use Yireo\CurrencyFaker\Test\Integration\Traits\CurrencyRates;
 
@@ -27,7 +26,7 @@ class ScheduledImportTest extends TestCase
     {
         $this->setRate('USD', 'EUR', 99);
 
-        Bootstrap::getObjectManager()->create(Observer::class)->scheduledUpdateCurrencyRates(null);
+        $this->createObject(Observer::class)->scheduledUpdateCurrencyRates(null);
 
         $rate = $this->getRate('USD', 'EUR');
         $this->assertGreaterThanOrEqual(0.5, $rate);
@@ -45,7 +44,7 @@ class ScheduledImportTest extends TestCase
         $this->setRate('USD', 'EUR', 99);
 
         $importFactory = $this->createImportFactory($this->createImporter(State::MODE_PRODUCTION));
-        Bootstrap::getObjectManager()->create(Observer::class, ['importFactory' => $importFactory])
+        $this->createObject(Observer::class, ['importFactory' => $importFactory])
             ->scheduledUpdateCurrencyRates(null);
 
         $this->assertSame(99.0, $this->getRate('USD', 'EUR'));
