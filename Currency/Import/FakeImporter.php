@@ -53,6 +53,6 @@ class FakeImporter extends AbstractImport
             return true;
         }
 
-        return (bool)$this->deploymentConfig->get(self::CONFIG_PATH_ALLOW_PRODUCTION);
+        return in_array($this->deploymentConfig->get(self::CONFIG_PATH_ALLOW_PRODUCTION), [true, 1, '1'], true);
     }
 }
