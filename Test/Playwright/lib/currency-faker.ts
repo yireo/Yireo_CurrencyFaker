@@ -42,6 +42,7 @@ export async function configure(page: Page, theme: string) {
                 product: PRODUCT,
                 adminUser: [ADMIN_USER],
                 config: {
+                    'admin/security/use_form_key': 0,
                     'currency/options/base': 'USD',
                     'currency/options/default': 'USD',
                     'currency/options/allow': 'USD,EUR',
