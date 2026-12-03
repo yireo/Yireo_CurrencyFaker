@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.3] - 03 December 2026
+### Fixed
+- Setting `yireo_currency_faker/allow_production` to `'false'` or `'no'` no longer allows fake exchange rates to overwrite real rates outside developer mode. Only `true`, `1`, or `'1'` enables the override.
+
 ## [1.0.2] - 25 November 2026
 ### Fixed
 - Fake currency rates could overwrite real rates on a live shop via the admin Import button or the scheduled import; rates are now only generated in developer mode, unless `yireo_currency_faker/allow_production` is set in `app/etc/env.php` (the import then reports an error instead of saving rates)
