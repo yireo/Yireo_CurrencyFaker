@@ -9,9 +9,9 @@
     "components": [],
     "config": [],
     "tests": {
-        "unit": 20,
-        "integration": 14,
-        "functional": 9
+        "unit": 11,
+        "integration": 12,
+        "functional": 5
     },
     "module_name": "Yireo_CurrencyFaker",
     "composer_name": "yireo/magento2-currency-faker",
